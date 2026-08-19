@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h2 class="page-title">Today's Overview</h2>
+    <p class="text-muted mb-0">{{ today|date:"l, d F Y" }}</p>
+  </div>
+  {% if user.is_admin %}
+  <form method="post" action="{% url 'attendance:manual_sync' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-arrow-repeat"></i> Sync Devices Now
+    </button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="metric-grid">
+  <div class="metric-card metric-blue">
+    <div class="metric-icon"><i class="bi bi-people"></i></div>
+    <div><span class="metric-value">{{ metrics.total_faculty }}</span>
+      <span class="metric-label">Active Faculty</span></div>
+  </div>
+  <div class="metric-card metric-green">
+    <div class="metric-icon"><i class="bi bi-check-circle"></i></div>
+    <div><span class="metric-value">{{ metrics.present }}</span>
+      <span class="metric-label">Present</span></div>
+  </div>
+  <div class="metric-card metric-amber">
+    <div class="metric-icon"><i class="bi bi-clock-history"></i></div>
+    <div><span class="metric-value">{{ metrics.late }}</span>
+      <span class="metric-label">Late Arrivals</span></div>
+  </div>
+  <div class="metric-card metric-red">
+    <div class="metric-icon"><i class="bi bi-x-circle"></i></div>
+    <div><span class="metric-value">{{ metrics.absent }}</span>
+      <span class="metric-label">Absent</span></div>
+  </div>
+  <div class="metric-card metric-violet">
+    <div class="metric-icon"><i class="bi bi-graph-up-arrow"></i></div>
+    <div><span class="metric-value">{{ metrics.attendance_rate }}%</span>
+      <span class="metric-label">Attendance Rate</span></div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Recent Check-ins</h3>
+        <a href="{% url 'attendance:list' %}" class="small">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Faculty</th><th>Department</th><th>Status</th>
+              <th>Check In</th><th>Device</th></tr>
+          </thead>
+          <tbody>
+            {% for record in recent_attendance %}
+            <tr>
+              <td>{{ record.faculty.display_name }}</td>
+              <td>{{ record.faculty.department }}</td>
+              <td><span class="badge status-{{ record.status|lower }}">
+                {{ record.get_status_display }}</span></td>
+              <td>{{ record.check_in_time|time:"h:i A" }}</td>
+              <td class="text-muted small">{{ record.source_device.name|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">
+              No check-ins recorded today. Sync a device to pull punches.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel mb-3">
+      <div class="panel-head"><h3>Device Health</h3>
+        <a href="{% url 'devices:list' %}" class="small">Manage</a></div>
+      <div class="device-health">
+        <div class="dh-pill dh-online">{{ device_summary.online }} Online</div>
+        <div class="dh-pill dh-offline">{{ device_summary.offline }} Offline</div>
+        <div class="dh-pill dh-unknown">{{ device_summary.unknown }} Unknown</div>
+      </div>
+      <ul class="device-mini-list">
+        {% for device in devices %}
+        <li>
+          <span class="status-dot status-{{ device.last_status|lower }}"></span>
+          <span class="flex-grow-1">{{ device.name }}</span>
+          <small class="text-muted">{{ device.endpoint }}</small>
+        </li>
+        {% empty %}
+        <li class="text-muted small">No devices registered yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>Status Breakdown</h3></div>
+      <div class="dist-bars">
+        {% for label, value in status_distribution.items %}
+        <div class="dist-row">
+          <span class="dist-label">{{ label }}</span>
+          <div class="dist-track">
+            <div class="dist-fill dist-{{ label|lower }}"
+                 data-value="{{ value }}" data-total="{{ metrics.total_faculty }}"></div>
+          </div>
+          <span class="dist-value">{{ value }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% if pending_corrections %}
+      <a href="{% url 'attendance:correction_list' %}?status=PENDING"
+         class="alert alert-warning d-block mt-3 mb-0 py-2 small">
+        <i class="bi bi-exclamation-triangle"></i>
+        {{ pending_corrections }} correction request(s) awaiting review.
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

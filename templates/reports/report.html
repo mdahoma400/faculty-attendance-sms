@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_heading %}Reports{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h2 class="page-title">Attendance Reports</h2>
+  <p class="text-muted mb-0">
+    Generate print-ready PDF documents or Excel workbooks for any day.
+  </p>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel form-panel">
+      <div class="panel-head"><h3>Generate a Report</h3></div>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="row g-3">
+          {% for field in form %}
+          <div class="col-md-6">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}
+              <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-download"></i> Generate &amp; Download
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-head"><h3>Report Types</h3></div>
+      <ul class="report-types">
+        <li><span class="rt-icon rt-blue"><i class="bi bi-calendar-day"></i></span>
+          <div><strong>Daily Attendance</strong>
+            <small>Every faculty record for the selected day.</small></div></li>
+        <li><span class="rt-icon rt-amber"><i class="bi bi-clock-history"></i></span>
+          <div><strong>Late Arrivals</strong>
+            <small>Faculty marked late against the institution threshold.</small></div></li>
+        <li><span class="rt-icon rt-red"><i class="bi bi-person-x"></i></span>
+          <div><strong>Absentees</strong>
+            <small>Active faculty with no punch recorded for the day.</small></div></li>
+      </ul>
+      <p class="text-muted small mb-0">
+        Every export is recorded in the audit trail with the requesting user.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

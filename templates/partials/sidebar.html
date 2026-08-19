@@ -1,0 +1,43 @@
+{% load static %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-brand">
+    <i class="bi bi-fingerprint"></i>
+    <div>
+      <strong>{{ institution_short }}</strong>
+      <small>Attendance System</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}"
+       href="{% url 'dashboard:home' %}">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+    <a class="nav-link {% if active_nav == 'faculty' %}active{% endif %}"
+       href="{% url 'faculty:list' %}">
+      <i class="bi bi-people"></i> Faculty
+    </a>
+    <a class="nav-link {% if active_nav == 'devices' %}active{% endif %}"
+       href="{% url 'devices:list' %}">
+      <i class="bi bi-hdd-network"></i> Devices
+    </a>
+    <a class="nav-link {% if active_nav == 'attendance' %}active{% endif %}"
+       href="{% url 'attendance:list' %}">
+      <i class="bi bi-calendar-check"></i> Attendance
+    </a>
+    <a class="nav-link {% if active_nav == 'reports' %}active{% endif %}"
+       href="{% url 'reports:home' %}">
+      <i class="bi bi-file-earmark-bar-graph"></i> Reports
+    </a>
+    {% if user.is_admin %}
+    <a class="nav-link {% if active_nav == 'audit' %}active{% endif %}"
+       href="{% url 'audit:list' %}">
+      <i class="bi bi-shield-lock"></i> Audit Trail
+    </a>
+    {% endif %}
+  </nav>
+  <div class="sidebar-foot">
+    <a class="nav-link" href="{% url 'admin:index' %}" target="_blank">
+      <i class="bi bi-gear"></i> Django Admin
+    </a>
+  </div>
+</aside>

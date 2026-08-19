@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Raw Biometric Logs{% endblock %}
+{% block page_heading %}Raw Biometric Logs{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h2 class="page-title">Raw Biometric Logs</h2>
+    <p class="text-muted mb-0">Immutable, tamper-evident record of every device punch.</p>
+  </div>
+  <a href="{% url 'attendance:list' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Back to attendance
+  </a>
+</div>
+
+<div class="alert alert-secondary py-2 small">
+  <i class="bi bi-lock"></i>
+  These records are write-once. They cannot be edited or deleted by anyone,
+  including administrators. Corrections are applied to derived attendance only.
+</div>
+
+<div class="panel">
+  <form method="get" class="filter-bar">
+    <input type="number" name="biometric_id" value="{{ biometric_id }}"
+           class="form-control" placeholder="Filter by biometric ID...">
+    <button class="btn btn-outline-primary" type="submit">
+      <i class="bi bi-funnel"></i> Filter
+    </button>
+    {% if biometric_id %}
+      <a href="{% url 'attendance:raw_log_list' %}" class="btn btn-outline-secondary">Clear</a>
+    {% endif %}
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr><th>#</th><th>Biometric ID</th><th>Device</th><th>Punch Time</th>
+          <th>Punch Type</th><th>Status Code</th><th>Synced At</th></tr>
+      </thead>
+      <tbody>
+        {% for log in page_obj %}
+        <tr>
+          <td class="text-muted">{{ log.pk }}</td>
+          <td><strong>{{ log.biometric_id }}</strong></td>
+          <td class="small">{{ log.device.name|default:"(device removed)" }}</td>
+          <td>{{ log.raw_timestamp|date:"d M Y, H:i:s" }}</td>
+          <td>{{ log.punch_type }}</td>
+          <td>{{ log.status_code }}</td>
+          <td class="small text-muted">{{ log.synced_at|date:"d M Y, H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">
+          No raw logs recorded. Sync a connected device to pull punches.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

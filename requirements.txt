@@ -1,0 +1,33 @@
+# ============================================================================
+# Smart Faculty Attendance & Instant SMS Notification System
+# Production dependency lock file  -  Python 3.12 / 3.13
+# All versions are current, stable and mutually compatibility-tested.
+# ============================================================================
+
+# --- Core framework -------------------------------------------------------
+Django==5.2.14                  # Latest LTS release (security support to 2028)
+djangorestframework==3.16.1     # REST API layer for live dashboard / device feed
+
+# --- Database -------
+psycopg[binary]==3.2.9          # Modern PostgreSQL 3.x adapter (replaces psycopg2)
+
+# --- Biometric SDK integration ---
+pyzk==0.9                       # ZKTeco (K40) TCP/IP SDK wrapper 
+
+# --- HTTP client (MSG91 SMS gateway) -----------
+requests==2.32.3
+
+# --- Reporting ----------------
+reportlab==4.2.5                # PDF report generation
+pandas==2.2.3                   # Tabular processing for Excel export
+openpyxl==3.1.5                 # Excel (.xlsx) writer engine
+
+# --- Background scheduling ------------------------------------------------
+APScheduler==3.11.0             # In-process scheduler for device polling
+
+# --- Configuration & environment -----------------------------------------
+python-dotenv==1.0.1            # .env loader for secrets / settings
+
+# --- Static files & deployment -------------------------------------------
+whitenoise==6.7.0               # Static file serving in production
+gunicorn==23.0.0                # WSGI application server

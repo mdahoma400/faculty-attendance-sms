@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail{% endblock %}
+{% block page_heading %}Audit Trail{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h2 class="page-title">Audit Trail</h2>
+  <p class="text-muted mb-0">
+    Append-only record of every privileged action. Entries cannot be edited or deleted.
+  </p>
+</div>
+
+<div class="panel">
+  <form method="get" class="filter-bar">
+    <select name="action" class="form-select">
+      <option value="">All actions</option>
+      {% for value, label in action_choices %}
+        <option value="{{ value }}" {% if value == selected_action %}selected{% endif %}>
+          {{ label }}</option>
+      {% endfor %}
+    </select>
+    <input type="search" name="actor" value="{{ actor_query }}" class="form-control"
+           placeholder="Filter by actor username...">
+    <button class="btn btn-outline-primary" type="submit">
+      <i class="bi bi-funnel"></i> Filter
+    </button>
+    <a href="{% url 'audit:list' %}" class="btn btn-outline-secondary">Clear</a>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Object</th>
+          <th>Description</th><th>IP</th></tr>
+      </thead>
+      <tbody>
+        {% for entry in page_obj %}
+        <tr>
+          <td class="small">{{ entry.timestamp|date:"d M Y, H:i:s" }}</td>
+          <td>{{ entry.actor_username }}</td>
+          <td><span class="badge audit-{{ entry.action|lower }}">
+            {{ entry.get_action_display }}</span></td>
+          <td class="small">
+            {% if entry.model_name %}{{ entry.model_name }}
+              {% if entry.object_id %}#{{ entry.object_id }}{% endif %}
+            {% else %}-{% endif %}
+          </td>
+          <td class="small">{{ entry.description|default:"-" }}</td>
+          <td class="small text-muted">{{ entry.ip_address|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">
+          No audit entries match the selected filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

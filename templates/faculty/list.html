@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Faculty{% endblock %}
+{% block page_heading %}Faculty{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h2 class="page-title">Faculty Members</h2>
+  {% if user.is_admin %}
+  <a href="{% url 'faculty:create' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus"></i> Add Faculty
+  </a>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ query }}" class="form-control"
+           placeholder="Search by name, faculty ID or department...">
+    <button class="btn btn-outline-primary" type="submit">
+      <i class="bi bi-search"></i> Search
+    </button>
+    {% if query %}<a href="{% url 'faculty:list' %}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr><th>Faculty ID</th><th>Name</th><th>Department</th>
+          <th>Biometric ID</th><th>Phone</th><th>Device</th>
+          <th>Status</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for faculty in page_obj %}
+        <tr>
+          <td><code>{{ faculty.faculty_id }}</code></td>
+          <td>{{ faculty.display_name }}<br>
+            <small class="text-muted">{{ faculty.designation }}</small></td>
+          <td>{{ faculty.department }}</td>
+          <td>{{ faculty.biometric_id }}</td>
+          <td>{{ faculty.phone_number }}</td>
+          <td class="small">{{ faculty.device.name|default:"-" }}</td>
+          <td>
+            {% if faculty.is_active %}
+              <span class="badge bg-success-subtle text-success">Active</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if user.is_admin %}
+            <a href="{% url 'faculty:update' faculty.pk %}"
+               class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'faculty:delete' faculty.pk %}"
+               class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+            {% else %}<span class="text-muted small">View only</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">
+          No faculty members found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

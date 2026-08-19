@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Devices{% endblock %}
+{% block page_heading %}Devices{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h2 class="page-title">Biometric Devices</h2>
+  {% if user.is_admin %}
+  <a href="{% url 'devices:create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Register Device
+  </a>
+  {% endif %}
+</div>
+
+<div class="device-grid">
+  {% for device in devices %}
+  <div class="panel device-card">
+    <div class="device-card-head">
+      <div>
+        <h3>{{ device.name }}</h3>
+        <small class="text-muted">{{ device.location|default:"Location not set" }}</small>
+      </div>
+      <span class="badge status-{{ device.last_status|lower }}">
+        {{ device.get_last_status_display }}
+      </span>
+    </div>
+    <dl class="device-meta">
+      <div><dt>Endpoint</dt><dd><code>{{ device.endpoint }}</code></dd></div>
+      <div><dt>Serial</dt><dd>{{ device.serial_number|default:"-" }}</dd></div>
+      <div><dt>Firmware</dt><dd>{{ device.firmware_version|default:"-" }}</dd></div>
+      <div><dt>Enrolled users</dt><dd>{{ device.device_users }}</dd></div>
+      <div><dt>Last checked</dt>
+        <dd>{{ device.last_status_checked_at|date:"d M, H:i"|default:"Never" }}</dd></div>
+      <div><dt>Last sync</dt>
+        <dd>{{ device.last_sync_at|date:"d M, H:i"|default:"Never" }}</dd></div>
+    </dl>
+    {% if device.last_status_message %}
+    <p class="device-status-msg">{{ device.last_status_message }}</p>
+    {% endif %}
+    <div class="device-card-actions">
+      <form method="post" action="{% url 'devices:test' device.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-wifi"></i> Test Connection
+        </button>
+      </form>
+      {% if user.is_admin %}
+      <a href="{% url 'devices:update' device.pk %}"
+         class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+      <a href="{% url 'devices:delete' device.pk %}"
+         class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="panel text-center text-muted py-5">
+    No biometric devices registered.
+    {% if user.is_admin %}
+      <a href="{% url 'devices:create' %}">Register the first device</a>.
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

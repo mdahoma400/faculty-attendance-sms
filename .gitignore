@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment & secrets
+.env
+*.env
+!.env.example
+
+# Django
+*.log
+db.sqlite3
+/media/
+/staticfiles/
+local_settings.py
+
+# Reports / exports generated at runtime
+/exports/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# OS
+Thumbs.db
+
+# Rotated logs (may contain PII / gateway identifiers)
+logs/*.log
+logs/*.log.*
+
+# Office lock / temp files
+~$*
+
+# Local test database
+test_db.sqlite3
