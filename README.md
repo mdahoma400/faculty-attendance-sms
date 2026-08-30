@@ -269,6 +269,13 @@ All endpoints require an authenticated session.
 
 ## 9. Author
 
-Final-year MCA project, Department of Computer Applications, Bangalore
-University -- demonstrating biometric hardware integration, service-oriented
+**MDAHOMA Idrisse**
+MCA student / Data Engineering Intern
+BSc Computer Science (completed), currently pursuing MCA at T. John College,
+affiliated with Bangalore University.
+Specializes in Data Engineering, with hands-on experience in Python, Django,
+Databricks, and Spark.
+
+This project demonstrates biometric hardware integration, service-oriented
 Django architecture, and a tamper-evident attendance data model.
+
