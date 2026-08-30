@@ -38,11 +38,12 @@ _TYPE_TITLES = {
 # ===========================================================================
 #  Data collection
 # ===========================================================================
-def collect_report_rows(report_type, target_date):
+def collect_report_rows(report_type, target_date, faculty=None):
     """Return a list of plain dict rows for the requested report.
 
     Each row: ``faculty_id``, ``name``, ``department``, ``status``,
-    ``check_in``, ``check_out``, ``remarks``.
+    ``check_in``, ``check_out``, ``remarks``. When ``faculty`` is given, the
+    report is limited to that single faculty member.
     """
     if report_type not in REPORT_TYPES:
         raise ReportGenerationError(f"Unknown report type '{report_type}'.")
@@ -52,11 +53,14 @@ def collect_report_rows(report_type, target_date):
     if report_type == "absentee":
         # Derived on demand: active faculty with no attendance for the day.
         from .attendance_sync import compute_absentees
-        for faculty in compute_absentees(target_date).select_related("device"):
+        absentees = compute_absentees(target_date).select_related("device")
+        if faculty is not None:
+            absentees = absentees.filter(pk=faculty.pk)
+        for member in absentees:
             rows.append({
-                "faculty_id": faculty.faculty_id,
-                "name": faculty.display_name,
-                "department": faculty.department,
+                "faculty_id": member.faculty_id,
+                "name": member.display_name,
+                "department": member.department,
                 "status": "Absent",
                 "check_in": "-",
                 "check_out": "-",
@@ -72,6 +76,8 @@ def collect_report_rows(report_type, target_date):
     )
     if report_type == "late":
         queryset = queryset.filter(status=AttendanceStatus.LATE)
+    if faculty is not None:
+        queryset = queryset.filter(faculty=faculty)
 
     for record in queryset:
         rows.append({
@@ -106,7 +112,7 @@ def build_summary(rows):
 # ===========================================================================
 #  PDF
 # ===========================================================================
-def generate_pdf(report_type, target_date):
+def generate_pdf(report_type, target_date, faculty=None):
     """Build a PDF report and return raw ``bytes``."""
     try:
         from reportlab.lib import colors
@@ -121,7 +127,7 @@ def generate_pdf(report_type, target_date):
             f"ReportLab is required for PDF export but is unavailable: {exc}"
         ) from exc
 
-    rows = collect_report_rows(report_type, target_date)
+    rows = collect_report_rows(report_type, target_date, faculty=faculty)
     summary = build_summary(rows)
 
     buffer = io.BytesIO()
@@ -156,8 +162,13 @@ def generate_pdf(report_type, target_date):
             f"Generated: {timezone.localtime(timezone.now()):%d %b %Y %I:%M %p}",
             meta_style,
         ),
-        Spacer(1, 6 * mm),
     ]
+    if faculty is not None:
+        story.append(Paragraph(
+            f"Faculty: <b>{faculty.display_name} [{faculty.faculty_id}]</b>",
+            meta_style,
+        ))
+    story.append(Spacer(1, 6 * mm))
 
     header = ["#", "Faculty ID", "Name", "Department",
               "Status", "Check In", "Check Out", "Remarks"]
@@ -219,7 +230,7 @@ def generate_pdf(report_type, target_date):
 # ===========================================================================
 #  Excel
 # ===========================================================================
-def generate_excel(report_type, target_date):
+def generate_excel(report_type, target_date, faculty=None):
     """Build an ``.xlsx`` report and return raw ``bytes``."""
     try:
         import pandas as pd
@@ -229,7 +240,7 @@ def generate_excel(report_type, target_date):
             f"pandas/openpyxl are required for Excel export but are unavailable: {exc}"
         ) from exc
 
-    rows = collect_report_rows(report_type, target_date)
+    rows = collect_report_rows(report_type, target_date, faculty=faculty)
     columns = ["faculty_id", "name", "department", "status",
                "check_in", "check_out", "remarks"]
     headers = ["Faculty ID", "Name", "Department", "Status",
@@ -250,9 +261,10 @@ def generate_excel(report_type, target_date):
             worksheet["A1"] = settings.INSTITUTION_NAME
             worksheet["A1"].font = Font(size=13, bold=True,
                                         color="1D4ED8")
-            worksheet["A2"] = (
-                f"{_TYPE_TITLES[report_type]}  -  {target_date:%d %B %Y}"
-            )
+            subtitle = f"{_TYPE_TITLES[report_type]}  -  {target_date:%d %B %Y}"
+            if faculty is not None:
+                subtitle += f"  -  {faculty.display_name} [{faculty.faculty_id}]"
+            worksheet["A2"] = subtitle
             worksheet["A2"].font = Font(size=10, italic=True, color="475569")
 
             # Header styling on the table row (row 3).
@@ -293,11 +305,14 @@ def _fmt_time(value):
     return f"{timezone.localtime(value):%I:%M %p}"
 
 
-def report_filename(report_type, target_date, extension):
+def report_filename(report_type, target_date, extension, faculty=None):
     """Return a tidy download filename for a report."""
     if isinstance(target_date, date_cls):
         stamp = target_date.strftime("%Y%m%d")
     else:  # pragma: no cover - defensive
         stamp = str(target_date)
     short = settings.INSTITUTION_SHORT.replace(" ", "")
-    return f"{short}_{report_type}_{stamp}.{extension}"
+    name = f"{short}_{report_type}_{stamp}"
+    if faculty is not None:
+        name += f"_{faculty.faculty_id}"
+    return f"{name}.{extension}"

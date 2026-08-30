@@ -2,6 +2,7 @@
 from django import forms
 from django.utils import timezone
 
+from faculty.models import Faculty
 from services.report_service import REPORT_TYPES
 
 _SELECT = "form-select"
@@ -29,6 +30,13 @@ class ReportRequestForm(forms.Form):
     output_format = forms.ChoiceField(
         choices=_FORMAT_CHOICES,
         widget=forms.Select(attrs={"class": _SELECT}),
+    )
+    faculty = forms.ModelChoiceField(
+        queryset=Faculty.objects.filter(is_active=True),
+        required=False,
+        empty_label="All Faculty",
+        widget=forms.Select(attrs={"class": _SELECT}),
+        help_text="Leave as 'All Faculty' to include everyone.",
     )
 
     def __init__(self, *args, **kwargs):

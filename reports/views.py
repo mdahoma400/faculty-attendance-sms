@@ -30,26 +30,28 @@ def report_home(request):
         report_type = form.cleaned_data["report_type"]
         report_date = form.cleaned_data["report_date"]
         output_format = form.cleaned_data["output_format"]
+        faculty = form.cleaned_data["faculty"]
 
         try:
             if output_format == "pdf":
-                payload = generate_pdf(report_type, report_date)
+                payload = generate_pdf(report_type, report_date, faculty=faculty)
                 extension = "pdf"
             else:
-                payload = generate_excel(report_type, report_date)
+                payload = generate_excel(report_type, report_date, faculty=faculty)
                 extension = "xlsx"
         except ReportGenerationError as exc:
             messages.error(request, f"Could not generate report: {exc}")
             return render(request, "reports/report.html",
                           {"form": form, "active_nav": "reports"})
 
-        filename = report_filename(report_type, report_date, extension)
+        filename = report_filename(report_type, report_date, extension, faculty=faculty)
         record_audit(
             request, action=record_audit.EXPORT, model_name="Attendance",
             object_repr=filename,
             description=(
                 f"Exported {report_type} report for {report_date} "
-                f"as {output_format.upper()}."
+                f"as {output_format.upper()}"
+                + (f" (faculty: {faculty.display_name})." if faculty else ".")
             ),
         )
 
